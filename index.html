@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Cyber Core: Treasure Box</title>
+    <style>
+        /* --- Cyberpunk / Movie Hacker Styling --- */
+        body {
+            background-color: #06090f;
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        /* Ambient Matrix Scanline Overlay Animation */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Movie-Style Intense Flashing Strobe for 2nd Wrong Attempt */
+        body.violent-alarm-active {
+            animation: violent-flash 0.15s infinite;
+        }
+
+        @keyframes violent-flash {
+            0%, 100% { background-color: #000000; }
+            50% { background-color: #ff003c; }
+        }
+
+        /* Success Matrix Background Change */
+        body.success-active {
+            background-color: #051412;
+            background-image: radial-gradient(#00ffbb 1px, transparent 0);
+            background-size: 20px 20px;
+            animation: matrix-move 4s linear infinite;
+        }
+
+        @keyframes matrix-move {
+            from { background-position: 0 0; }
+            to { background-position: 0 100px; }
+        }
+
+        /* --- Panel Shell & Kinetic Animations --- */
+        .core-panel {
+            background: rgba(22, 27, 34, 0.95);
+            border: 2px solid #00ff66;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 255, 102, 0.15), inset 0 0 15px rgba(0, 255, 102, 0.05);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            z-index: 5;
+            transform: translateZ(0);
+            animation: panel-boot 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes panel-boot {
+            from { opacity: 0; transform: scale(0.8) rotateX(-15deg); }
+            to { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        /* Screen Shaking Engine */
+        .shake-heavy {
+            animation: violent-shake 0.4s infinite !important;
+        }
+        .shake-light {
+            animation: fast-shake 0.3s ease-in-out;
+        }
+
+        @keyframes fast-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes violent-shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            85% { transform: translate(-1px, -1px) rotate(1deg); }
+            100% { transform: translate(2px, -2px) rotate(0deg); }
+        }
+
+        /* --- UI Controls --- */
+        h2, h1 {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 0;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+        }
+
+        input {
+            width: 90%;
+            padding: 14px;
+            margin: 15px 0;
+            background: #0d1117;
+            border: 1px solid #00ff66;
+            color: #00ff66;
+            font-family: inherit;
+            font-size: 16px;
+            border-radius: 6px;
+            outline: none;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+            border-color: #fff;
+        }
+
+        button {
+            width: 97%;
+            padding: 14px;
+            background: #00ff66;
+            color: #0d1117;
+            border: none;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #ffffff;
+            color: #000;
+            box-shadow: 0 0 20px #00ff66;
+            transform: translateY(-2px);
+        }
+
+        .attempts-counter {
+            color: #ffaa00;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-top: 5px;
+            border: 1px dashed #ffaa00;
+            padding: 4px;
+            display: inline-block;
+        }
+
+        .hidden { display: none !important; }
+
+        pre {
+            text-align: left;
+            background: #0d1117;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #00ff66;
+            overflow-x: auto;
+            color: #00ff66;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        /* --- Alarm Overrides --- */
+        .panic-panel {
+            border-color: #ff003c !important;
+            box-shadow: 0 0 40px rgba(255, 0, 60, 0.6) !important;
+            background: rgba(20, 0, 5, 0.98) !important;
+            color: #ff003c !important;
+        }
+
+        .panic-panel input {
+            border-color: #ff003c !important;
+            color: #ff3366 !important;
+        }
+
+        .panic-panel button {
+            background: #ff003c !important;
+            color: #fff !important;
+            animation: pulse-glow-red 0.6s infinite alternate;
+        }
+
+        @keyframes pulse-glow-red {
+            from { box-shadow: 0 0 10px #ff003c; }
+            to { box-shadow: 0 0 25px #ff003c; }
+        }
+
+        /* Success Glow Overrides */
+        .success-glow {
+            color: #00ffff !important;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+            animation: title-float 2s infinite alternate ease-in-out;
+        }
+
+        @keyframes title-float {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+
+        /* --- Cyber Balloon Engine System --- */
+        #balloon-yard {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            overflow: hidden;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -120px;
+            width: 60px; height: 75px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            animation: float-up 4.5s linear forwards;
+            opacity: 0.85;
+        }
+
+        .balloon::after {
+            content: ""; position: absolute; bottom: -6px; left: 27px;
+            width: 0; height: 0;
+            border-left: 3px solid transparent; border-right: 3px solid transparent;
+            border-bottom: 6px solid rgba(0,0,0,0.3);
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(15deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BALLOON SPHERE CONTAINER -->
+    <div id="balloon-yard"></div>
+
+    <!-- 1. STANDARD LOGIN CONSOLE -->
+    <div id="login-panel" class="core-panel">
+        <h2>🎁 Treasure Core 🎁</h2>
+        <p style="color: #888; font-size: 12px;">SECURITY PROTOCOL ACTIVE</p>
+        
+        <input type="text" id="username" placeholder="SECURE USERNAME" autocomplete="off">
+        <input type="password" id="password" placeholder="PASSPHRASE CHIP">
+        
+        <button onclick="processAccess()">Initialize Decryption</button>
+        
+        <div style="margin-top: 15px;">
+            <div id="attempts" class="attempts-counter">ATTEMPTS REMAINING: 3</div>
+        </div>
+        <div id="login-msg" style="margin-top: 15px; font-weight: bold; color: #ff3333;"></div>
+    </div>
+
+    <!-- 2. SCREEN TERMINATION / INTRUDER EMERGENCY CONSOLE (Triggered at 2 Mistakes) -->
+    <div id="alarm-panel" class="core-panel panic-panel hidden">
+        <h1 style="color: #ff003c; text-shadow: 0 0 10px #ff003c;">🚨 SYSTEM LOCKOUT 🚨</h1>
+        <h3 style="letter-spacing: 1px; color:#fff; margin:5px 0 20px 0;">INTRUDER ALERT TRIGGERED</h3>
+        <p style="color: #fff; font-size: 13px; line-height: 1.6;">
+            Main terminal structure has been terminated.<br>
+            <span style="background: #ff003c; color: #000; font-weight: bold; padding: 2px 5px;">⚠️ CRITICAL WARNING: ONE LAST CHANCE ⚠️</span><br>
+            Enter the master recovery credential immediately to abort total mainframe permanent bricking.
+        </p>
+        
+        <input type="password" id="emergency-password" placeholder="EMERGENCY OVERRIDE KEY">
+        <button onclick="processAccess(true)">EXECUTE OVERRIDE</button>
+    </div>
+
+    <!-- 3. PERMANENT SYSTEM BRICK TERMINAL -->
+    <div id="brick-panel" class="core-panel hidden" style="border-color:#555; background:#000; color:#555; box-shadow:none;">
+        <h1 style="color:#555; text-shadow:none;">[ SYSTEM DEFUNCT ]</h1>
+        <p style="font-size:14px; text-align:left; line-height:1.8; color:#444;">
+            > ERR_HARDWARE_LOCKDOWN_ENFORCED<br>
+            > Memory stacks cleared... OK<br>
+            > Decryption core burned... OK<br>
+            > IP address blacklisted globally.<br>
+            > Mainframe connection frozen. Refresh terminal to reconstruct environment.
+        </p>
+        <button onclick="hardReboot()" style="background:#222; color:#555; cursor:pointer; box-shadow:none; margin-top:15px;">Force System Reboot</button>
+    </div>
+
+    <!-- 4. LIVE CELEBRATION CONSOLE (With Balloon Launch) -->
+    <div id="success-panel" class="core-panel hidden" style="border-color: #00ffff; box-shadow: 0 0 35px rgba(0,255,255,0.4);">
+        <h1 class="success-glow">🎉 Howrah! Your website is live! 🚀🥳🎈</h1>
+        <p style="color: #fff; font-size:14px; line-height:1.6;">Firewall completely bypassed. The production server deployment is running smoothly inside the core cluster node.</p>
+        <button onclick="hardReboot()" style="background:#00ffff; color:#000; box-shadow: 0 0 10px rgba(0,255,255,0.5);">Seal Database</button>
+    </div>
+
+    <!-- 5. DATABASE ROUTE PASSWORD PROMPT -->
+    <div id="db-lock-panel" class="core-panel hidden" style="border-color: #00ff66;">
+        <h2>🔐 Restricted Archive Node</h2>
+        <p style="color: #888; font-size: 13px;">ENTER DECRYPTION INFRASTRUCTURE KEY</p>
+        <input type="password" id="db-vault-key" placeholder="DATABASE SECURITY KEY">
+        <button onclick="unlockDatabaseNode()">Authorize Query</button>
+        <div id="db-lock-msg" style="margin-top:15px; color:#ff3333; font-weight:bold;"></div>
+    </div>
+
+    <!-- 6. LIVE DATABASE NODE VIEW -->
+    <div id="database-panel" class="core-panel hidden" style="max-width: 550px;">
+        <h2>📂 Core Database Nodes</h2>
+        <pre id="db-output"></pre>
+        <button onclick="window.location.hash=''; dbNodeVerified=false; syncRoute();">Disconnect Node</button>
+    </div>
+
+    <!-- --- APPLICATION RUNTIME MOTOR --- -->
+    <script>
+        let remainingAttempts = 3;
+        let dbNodeVerified = false;
+
+        function syncRoute() {
+            const hash = window.location.hash;
+            
+            // Wipe standard active interfaces
+            document.getElementById('login-panel').classList.add('hidden');
+            document.getElementById('alarm-panel').classList.add('hidden');
+            document.getElementById('brick-panel').classList.add('hidden');
+            document.getElementById('success-panel').classList.add('hidden');
+            document.getElementById('db-lock-panel').classList.add('hidden');
+            document.getElementById('database-panel').classList.add('hidden');
+            
+            if (hash === '#database') {
+                if (dbNodeVerified) {
+                    const schema = {
+                        node_status: "OPERATIONAL",
+                        cluster: "IN-KOL-HOWRAH-01",
+                        target_table: "users",
+                        records: [
+                            {
+                                uid: 001,
+                                username: "admin",
+                                password_hash: "$2a$12$sLle8jMRCcWQFBbH3.UEAuE40W8tgr0GzwmWPpl/GiZCw1EQ4jul2",
+                                clearance: "ROOT_ADMIN"
+                            }
+                        ]
+                    };
+                    document.getElementById('db-output').textContent = JSON.stringify(schema, null, 4);
+                    document.getElementById('database-panel').classList.remove('hidden');
+                } else {
+                    document.getElementById('db-lock-panel').classList.remove('hidden');
+                }
+            } else {
+                // Return to structural layout depending on security clearance integrity state
+                if (remainingAttempts === 1) {
+                    document.getElementById('alarm-panel').classList.remove('hidden');
+                } else if (remainingAttempts <= 0) {
+                    document.getElementById('brick-panel').classList.remove('hidden');
+                } else {
+                    document.getElementById('login-panel').classList.remove('hidden');
+                }
+            }
+        }
+
+        function processAccess(isEmergencyConsole = false) {
+            const user = isEmergencyConsole ? 'admin' : document.getElementById('username').value.trim();
+            const pass = isEmergencyConsole ? document.getElementById('emergency-password').value : document.getElementById('password').value;
+            
+            const standardMsg = document.getElementById('login-msg');
+            const standardPanel = document.getElementById('login-panel');
+            const alarmPanel = document.getElementById('alarm-panel');
+
+            // Success validation checks
+            if (user === 'admin' && pass === 'altagenius') {
+                document.body.className = 'success-active';
+                standardPanel.classList.add('hidden');
+                alarmPanel.classList.add('hidden');
+                
+                document.getElementById('success-panel').classList.remove('hidden');
+                generateNeonBalloons(); // Inflate hacker celebration entities
+                return;
+            }
+
+            // Decrement remaining life loops
+            remainingAttempts--;
+
+            if (remainingAttempts === 2) {
+                // 1st strike: Basic shaking warning update
+                standardPanel.classList.remove('shake-light');
+                void standardPanel.offsetWidth; // Force DOM flow reset to replay frame animation
+                standardPanel.classList.add('shake-light');
+                
+                document.getElementById('attempts').textContent = `ATTEMPTS REMAINING: 2`;
+                standardMsg.textContent = '❌ AUTHENTICATION REFUSED';
+            } 
+            else if (remainingAttempts === 1) {
+                // 2nd strike: INSTANT DESTRUCTION / FLASHING CINEMATIC EMERGENCY MODE
+                standardPanel.classList.add('hidden'); // Terminate traditional login console instantly
+                
+                // Turn screen background into chaotic blinking neon red strobe light patterns
+                document.body.classList.add('violent-alarm-active');
+                
+                // Mount new heavy alarm panel contextually onto viewport
+                alarmPanel.classList.remove('hidden');
+                alarmPanel.classList.add('shake-heavy');
+            } 
+            else if (remainingAttempts <= 0) {
+                // 3rd strike: Total Bricked State
+                document.body.className = ''; // Kill the background strobe flash 
+                alarmPanel.classList.add('hidden');
+                document.getElementById('brick-panel').classList.remove('hidden');
+                document.getElementById('brick-panel').classList.add('shake-light');
+            }
+        }
+
+        // Handles authorization logic into the hidden hashtag data layer
+        function unlockDatabaseNode() {
+            const dbKey = document.getElementById('db-vault-key').value;
+            const dbErr = document.getElementById('db-lock-msg');
+
+            if (dbKey === '1234') {
+                dbNodeVerified = true;
+                dbErr.textContent = '';
+                document.getElementById('db-vault-key').value = '';
+                syncRoute();
+            } else {
+                const dbLockBox = document.getElementById('db-lock-panel');
+                dbLockBox.classList.remove('shake-light');
+                void dbLockBox.offsetWidth;
+                dbLockBox.classList.add('shake-light');
+                dbErr.textContent = '❌ REFUSED: INVALID DECRYPTION SIGNATURE';
+            }
+        }
+
+        // Cyber Neon Balloon Spawner Engine
+        function generateNeonBalloons() {
+            const yard = document.getElementById('balloon-yard');
+            yard.innerHTML = '';
+            // High-visibility neon cyber-palette
+            const palette = ['#00ff66', '#00ffff', '#ff007f', '#ff00ff', '#ffff00', '#7000ff'];
+            
+            for (let i = 0; i < 35; i++) {
+                const item = document.createElement('div');
+                item.className = 'balloon';
+                item.style.left = Math.random() * 100 + 'vw';
+                
+                // Asynchronous staggered float speed values
+                const rate = 3 + Math.random() * 3;
+                item.style.animationDuration = rate + 's';
+                item.style.animationDelay = Math.random() * 1.5 + 's';
+                
+                // Custom scaling dimensions
+                const tone = palette[Math.floor(Math.random() * palette.length)];
+                item.style.background = tone;
+                item.style.boxShadow = `0 0 15px ${tone}, inset 0 -10px 15px rgba(0,0,0,0.4)`;
+                item.style.transform = `scale(${0.6 + Math.random() * 0.6})`;
+                
+                yard.appendChild(item);
+            }
+        }
+
+        function hardReboot() {
+            remainingAttempts = 3;
+            dbNodeVerified = false;
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('emergency-password').value = '';
+            document.getElementById('db-vault-key').value = '';
+            document.getElementById('login-msg').textContent = '';
+            document.getElementById('db-lock-msg').textContent = '';
+            document.getElementById('attempts').textContent = `ATTEMPTS REMAINING: 3`;
+            document.body.className = '';
+            document.getElementById('alarm-panel').classList.remove('shake-heavy');
+            document.getElementById('balloon-yard').innerHTML = '';
+            window.location.hash = '';
+            syncRoute();
+        }
+
+        window.addEventListener('hashchange', syncRoute);
+        syncRoute();
+    </script>
+</body>
+</html>
